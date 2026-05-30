@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Stymphalian Birds</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;700&family=Cormorant+Garamond:wght@400;500;600&display=swap');
+
+:root{
+  --language-width:390px;
+  --bar-bg:rgba(18,7,2,.96);
+  --bar-border:#b97537;
+  --bar-hover:rgba(211,130,57,.18);
+  --text:#f5e7d0;
+}
+
+*{ margin:0; padding:0; box-sizing:border-box; }
+
+body{
+  min-height:100vh;
+  background:radial-gradient(circle at top,#6a300d 0%,#210d04 45%,#070201 100%);
+  overflow-x:hidden;
+  color:var(--text);
+  font-family:"Cormorant Garamond", serif;
+}
+
+body::before{
+  content:"";
+  position:fixed;
+  inset:10px;
+  border:3px solid #9b5a25;
+  pointer-events:none;
+  z-index:999;
+}
+
+.language-bar{
+  position:fixed;
+  top:24px;
+  right:24px;
+  z-index:1000;
+  width:var(--language-width);
+}
+
+.language-button{
+  width:100%;
+  background:var(--bar-bg);
+  color:var(--text);
+  border:2px solid var(--bar-border);
+  border-radius:18px;
+  padding:13px 18px;
+  font-family:"Cinzel", serif;
+  font-size:14px;
+  letter-spacing:1px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  box-shadow:0 15px 35px rgba(0,0,0,.45);
+}
+
+.selected-language,
+.language-option{
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+
+.monument{
+  width:52px;
+  height:38px;
+  object-fit:contain;
+}
+
+.language-menu{
+  display:none;
+  margin-top:10px;
+  max-height:70vh;
+  overflow-y:auto;
+  background:var(--bar-bg);
+  border:2px solid var(--bar-border);
+  border-radius:18px;
+  box-shadow:0 15px 35px rgba(0,0,0,.45);
+}
+
+.language-menu.show{ display:block; }
+
+.language-option{
+  padding:14px 18px;
+  font-family:"Cinzel", serif;
+  font-size:13px;
+  letter-spacing:1px;
+  color:var(--text);
+  cursor:pointer;
+}
+
+.language-option:hover{ background:var(--bar-hover); }
+
+.pattern{
+  width:100%;
+  height:24px;
+  background:repeating-linear-gradient(90deg,#9b5a25 0px,#9b5a25 12px,transparent 12px,transparent 20px);
+  opacity:.7;
+}
+
+.container{
+  width:100%;
+  padding:100px 18px 60px;
+}
+
+.title{
+  text-align:center;
+  margin-top:20px;
+}
+
+.small{
+  font-family:"Cinzel", serif;
+  font-size:clamp(20px,4vw,32px);
+  letter-spacing:3px;
+  color:#f5e1c5;
+  margin-bottom:8px;
+}
+
+.middle{
+  font-family:"Cinzel", serif;
+  font-size:clamp(42px,8vw,76px);
+  line-height:.95;
+  color:#f5e1c5;
+}
+
+.bottom{
+  font-family:"Cinzel", serif;
+  font-size:clamp(54px,10vw,100px);
+  line-height:.95;
+  color:#d38239;
+}
+
+.decor{
+  width:170px;
+  height:2px;
+  background:#a9642d;
+  margin:28px auto 40px;
+  position:relative;
+}
+
+.decor::before{
+  content:"◈";
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  background:#210d04;
+  padding:0 14px;
+  color:#c87833;
+  font-size:22px;
+}
+
+.vase-wrap{
+  display:flex;
+  justify-content:center;
+  margin-bottom:42px;
+}
+
+.vase{
+  width:100%;
+  max-width:260px;
+  filter:drop-shadow(0 25px 45px rgba(0,0,0,.75));
+  animation:float 5s ease-in-out infinite;
+}
+
+@keyframes float{
+  50%{ transform:translateY(-8px); }
+}
+
+.story,
+.info-page{
+  background:rgba(10,4,2,.93);
+  border:2px solid #9b5a25;
+  border-radius:20px;
+  padding:28px 24px;
+  max-width:900px;
+  margin:auto;
+}
+
+.story-text,
+.info-text{
+  font-size:24px;
+  line-height:1.65;
+  color:#f6e4cb;
+}
+
+.click-name{
+  color:#f0a14a;
+  text-decoration:underline;
+  cursor:pointer;
+  font-weight:600;
+}
+
+.click-name:hover{ color:#ffd29b; }
+
+.icons{
+  display:flex;
+  justify-content:space-between;
+  margin-top:20px;
+  font-size:36px;
+}
+
+.info-page{ display:none; }
+
+.info-title{
+  font-family:"Cinzel", serif;
+  font-size:42px;
+  color:#d38239;
+  margin-bottom:18px;
+}
+
+.back-button{
+  margin-bottom:22px;
+  background:rgba(211,130,57,.18);
+  color:#f5e1c5;
+  border:2px solid #b97537;
+  border-radius:14px;
+  padding:10px 16px;
+  font-family:"Cinzel", serif;
+  cursor:pointer;
+}
+
+@media(max-width:600px){
+  .language-bar{
+    left:14px;
+    right:14px;
+    top:18px;
+    width:auto;
+  }
+
+  .container{ padding-top:125px; }
+
+  .story-text,
+  .info-text{ font-size:20px; }
+
+  .monument{
+    width:44px;
+    height:32px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="language-bar">
+  <button class="language-button" onclick="toggleMenu()">
+    <div class="selected-language" id="selectedLanguage">
+      <img class="monument" src="Big Ben.png">
+      <span>English</span>
+    </div>
+    <span>⌄</span>
+  </button>
+
+  <div class="language-menu" id="languageMenu">
+    <div class="language-option" onclick="changeLanguage('english','Big Ben.png','English')"><img class="monument" src="Big Ben.png"><span>English</span></div>
+    <div class="language-option" onclick="changeLanguage('french','eiffel tower.png','French')"><img class="monument" src="eiffel tower.png"><span>French</span></div>
+    <div class="language-option" onclick="changeLanguage('spanish','Sagrada familia.png','Spanish')"><img class="monument" src="Sagrada familia.png"><span>Spanish</span></div>
+    <div class="language-option" onclick="changeLanguage('korean','Gyeongbokgung palace.png','Korean')"><img class="monument" src="Gyeongbokgung palace.png"><span>Korean</span></div>
+    <div class="language-option" onclick="changeLanguage('german','brandenburg gate.png','German')"><img class="monument" src="brandenburg gate.png"><span>German</span></div>
+    <div class="language-option" onclick="changeLanguage('italian','colosseum.png','Italian')"><img class="monument" src="colosseum.png"><span>Italian</span></div>
+    <div class="language-option" onclick="changeLanguage('chinese','GREAT WALL OF CHINA.png','Chinese')"><img class="monument" src="GREAT WALL OF CHINA.png"><span>Chinese</span></div>
+    <div class="language-option" onclick="changeLanguage('japanese','MOUNT FIJI.png','Japanese')"><img class="monument" src="MOUNT FUJI.png"><span>Japanese</span></div>
+    <div class="language-option" onclick="changeLanguage('portuguese','christ the redeemer.png','Portuguese')"><img class="monument" src="christ the redeemer.png"><span>Portuguese</span></div>
+    <div class="language-option" onclick="changeLanguage('turkish','hagia sophia silhouette.png','Turkish')"><img class="monument" src="hagia sophia silhouette.png"><span>Turkish</span></div>
+    <div class="language-option" onclick="changeLanguage('polish','wawel castel.png','Polish')"><img class="monument" src="wawel castel.png"><span>Polish</span></div>
+    <div class="language-option" onclick="changeLanguage('russian','saint basils cathedral.png','Russian')"><img class="monument" src="saint basils cathedral.png"><span>Russian</span></div>
+    <div class="language-option" onclick="changeLanguage('dutch','WINDMILL.png','Dutch')"><img class="monument" src="WINDMILL.png"><span>Dutch</span></div>
+    <div class="language-option" onclick="changeLanguage('arabic','sheikh zayed grand mosque.png','Arabic')"><img class="monument" src="sheikh zayed grand mosque.png"><span>Arabic</span></div>
+    <div class="language-option" onclick="changeLanguage('greek','parthenon.png','Greek')"><img class="monument" src="parthenon.png"><span>Greek</span></div>
+  </div>
+</div>
+
+<div class="pattern"></div>
+
+<div class="container">
+
+  <div id="mainPage">
+    <div class="title">
+      <div class="small">THE</div>
+      <div class="middle">STYMPHALIAN</div>
+      <div class="bottom">BIRDS</div>
+    </div>
+
+    <div class="decor"></div>
+
+    <div class="vase-wrap">
+      <img class="vase" src="vase.png">
+    </div>
+
+    <div class="story">
+      <div class="story-text" id="storyText"></div>
+
+      <div class="icons">
+        <div>🏹</div>
+        <div>🦅</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-page" id="infoPage">
+    <button class="back-button" onclick="goBack()">← Back to story</button>
+    <div class="info-title" id="infoTitle"></div>
+    <div class="info-text" id="infoText"></div>
+  </div>
+
+</div>
+
+<script>
+let currentLanguage = "english";
+
+const translations = {
+  english:`This vase shows <span class="click-name" onclick="openInfo('heracles')">Heracles</span>, one of the greatest heroes in Greek mythology, during his battle with the <span class="click-name" onclick="openInfo('birds')">Stymphalian Birds</span>. As one of his <span class="click-name" onclick="openInfo('labours')">Twelve Labours</span>, Heracles was ordered to defeat the birds as punishment and redemption for killing his wife and children after being driven into madness by <span class="click-name" onclick="openInfo('hera')">Hera</span>.`,
+
+  french:`Ce vase montre <span class="click-name" onclick="openInfo('heracles')">Héraclès</span>, l’un des plus grands héros de la mythologie grecque, pendant son combat contre les <span class="click-name" onclick="openInfo('birds')">Oiseaux du lac Stymphale</span>. Dans l’un de ses <span class="click-name" onclick="openInfo('labours')">Douze Travaux</span>, Héraclès devait vaincre les oiseaux comme punition et rédemption après avoir tué sa femme et ses enfants, rendu fou par <span class="click-name" onclick="openInfo('hera')">Héra</span>.`,
+
+  spanish:`Este jarrón muestra a <span class="click-name" onclick="openInfo('heracles')">Heracles</span>, uno de los grandes héroes de la mitología griega, durante su batalla contra las <span class="click-name" onclick="openInfo('birds')">Aves del Estínfalo</span>. Como uno de sus <span class="click-name" onclick="openInfo('labours')">Doce Trabajos</span>, Heracles debía derrotar a las aves como castigo y redención tras matar a su esposa e hijos después de ser llevado a la locura por <span class="click-name" onclick="openInfo('hera')">Hera</span>.`,
+
+  korean:`이 도자기는 그리스 신화의 위대한 영웅 중 한 명인 <span class="click-name" onclick="openInfo('heracles')">헤라클레스</span>가 <span class="click-name" onclick="openInfo('birds')">스팀팔로스의 새들</span>과 싸우는 장면을 보여줍니다. <span class="click-name" onclick="openInfo('labours')">열두 과업</span> 중 하나로, 그는 <span class="click-name" onclick="openInfo('hera')">헤라</span>에 의해 광기에 빠져 아내와 아이들을 죽인 뒤 벌과 속죄의 의미로 새들을 물리치라는 명령을 받았습니다.`,
+
+  german:`Diese Vase zeigt <span class="click-name" onclick="openInfo('heracles')">Herakles</span>, einen der größten Helden der griechischen Mythologie, im Kampf gegen die <span class="click-name" onclick="openInfo('birds')">Stymphalischen Vögel</span>. Als eine seiner <span class="click-name" onclick="openInfo('labours')">Zwölf Arbeiten</span> musste Herakles die Vögel als Strafe und Erlösung besiegen, nachdem er durch <span class="click-name" onclick="openInfo('hera')">Hera</span> in den Wahnsinn getrieben worden war und seine Frau und Kinder getötet hatte.`,
+
+  italian:`Questo vaso mostra <span class="click-name" onclick="openInfo('heracles')">Eracle</span>, uno dei più grandi eroi della mitologia greca, durante la sua battaglia contro gli <span class="click-name" onclick="openInfo('birds')">Uccelli di Stinfalo</span>. Come una delle sue <span class="click-name" onclick="openInfo('labours')">Dodici Fatiche</span>, Eracle doveva sconfiggere gli uccelli come punizione e redenzione dopo aver ucciso la moglie e i figli, spinto alla follia da <span class="click-name" onclick="openInfo('hera')">Era</span>.`,
+
+  chinese:`这个花瓶展示了希腊神话英雄 <span class="click-name" onclick="openInfo('heracles')">赫拉克勒斯</span> 与 <span class="click-name" onclick="openInfo('birds')">斯廷法洛斯怪鸟</span> 战斗的场景。作为他的 <span class="click-name" onclick="openInfo('labours')">十二项任务</span> 之一，他被命令击败这些怪鸟，以作为在 <span class="click-name" onclick="openInfo('hera')">赫拉</span> 使他疯狂后杀死妻子和孩子的惩罚与赎罪。`,
+
+  japanese:`この壺は、ギリシャ神話の英雄 <span class="click-name" onclick="openInfo('heracles')">ヘラクレス</span> が <span class="click-name" onclick="openInfo('birds')">ステュムパロスの鳥</span> と戦う場面を表しています。彼の <span class="click-name" onclick="openInfo('labours')">十二の功業</span> の一つとして、ヘラクレスは <span class="click-name" onclick="openInfo('hera')">ヘラ</span> によって狂気に陥り、妻と子どもを殺した後、その罰と償いとして鳥たちを倒すよう命じられました。`,
+
+  portuguese:`Este vaso mostra <span class="click-name" onclick="openInfo('heracles')">Hércules</span>, um dos maiores heróis da mitologia grega, durante a sua batalha contra os <span class="click-name" onclick="openInfo('birds')">Pássaros Estinfalianos</span>. Como um dos seus <span class="click-name" onclick="openInfo('labours')">Doze Trabalhos</span>, Hércules teve de derrotar os pássaros como punição e redenção depois de matar a esposa e os filhos, após ser levado à loucura por <span class="click-name" onclick="openInfo('hera')">Hera</span>.`,
+
+  turkish:`Bu vazo, Yunan mitolojisinin en büyük kahramanlarından biri olan <span class="click-name" onclick="openInfo('heracles')">Herakles</span>’in <span class="click-name" onclick="openInfo('birds')">Stymphalian Kuşları</span> ile savaşını gösterir. <span class="click-name" onclick="openInfo('labours')">On İki Görev</span>den biri olarak Herakles, <span class="click-name" onclick="openInfo('hera')">Hera</span> tarafından deliliğe sürüklendikten sonra karısını ve çocuklarını öldürdüğü için ceza ve kefaret amacıyla kuşları yenmek zorundaydı.`,
+
+  polish:`Ta waza pokazuje <span class="click-name" onclick="openInfo('heracles')">Heraklesa</span>, jednego z największych bohaterów mitologii greckiej, podczas walki z <span class="click-name" onclick="openInfo('birds')">Ptakami Stymfalijskimi</span>. Jako jedną z <span class="click-name" onclick="openInfo('labours')">Dwunastu Prac</span>, Herakles musiał pokonać ptaki jako karę i odkupienie po zabiciu żony i dzieci, gdy <span class="click-name" onclick="openInfo('hera')">Hera</span> doprowadziła go do szaleństwa.`,
+
+  russian:`Эта ваза показывает <span class="click-name" onclick="openInfo('heracles')">Геракла</span>, одного из величайших героев греческой мифологии, во время битвы со <span class="click-name" onclick="openInfo('birds')">Стимфалийскими птицами</span>. Как один из <span class="click-name" onclick="openInfo('labours')">Двенадцати подвигов</span>, Геракл должен был победить птиц в качестве наказания и искупления после того, как в безумии, вызванном <span class="click-name" onclick="openInfo('hera')">Герой</span>, он убил жену и детей.`,
+
+  dutch:`Deze vaas toont <span class="click-name" onclick="openInfo('heracles')">Heracles</span>, een van de grootste helden uit de Griekse mythologie, tijdens zijn gevecht met de <span class="click-name" onclick="openInfo('birds')">Stymphalische Vogels</span>. Als een van zijn <span class="click-name" onclick="openInfo('labours')">Twaalf Werken</span> moest Heracles de vogels verslaan als straf en verlossing nadat hij zijn vrouw en kinderen had gedood, nadat <span class="click-name" onclick="openInfo('hera')">Hera</span> hem tot waanzin had gedreven.`,
+
+  arabic:`تُظهر هذه المزهرية <span class="click-name" onclick="openInfo('heracles')">هيراكليس</span>، أحد أعظم أبطال الأساطير اليونانية، وهو يقاتل <span class="click-name" onclick="openInfo('birds')">طيور ستيمفالوس</span>. كجزء من <span class="click-name" onclick="openInfo('labours')">الأعمال الاثني عشر</span>، طُلب من هيراكليس هزيمة الطيور كعقاب وتكفير بعد أن قتل زوجته وأطفاله عندما دفعته <span class="click-name" onclick="openInfo('hera')">هيرا</span> إلى الجنون.`,
+
+  greek:`Αυτό το αγγείο δείχνει τον <span class="click-name" onclick="openInfo('heracles')">Ηρακλή</span>, έναν από τους μεγαλύτερους ήρωες της ελληνικής μυθολογίας, στη μάχη του με τα <span class="click-name" onclick="openInfo('birds')">Στυμφαλίσια Πουλιά</span>. Ως ένας από τους <span class="click-name" onclick="openInfo('labours')">Δώδεκα Άθλους</span>, ο Ηρακλής έπρεπε να νικήσει τα πουλιά ως τιμωρία και εξιλέωση αφού σκότωσε τη γυναίκα και τα παιδιά του όταν η <span class="click-name" onclick="openInfo('hera')">Ήρα</span> τον οδήγησε στην τρέλα.`
+};
+
+const infoPages = {
+  english:{
+    heracles:{title:"Heracles",text:"Heracles, also known as Hercules in Roman mythology, was one of the most famous heroes in Greek myth. He was known for his strength, bravery, and difficult life."},
+    hera:{title:"Hera",text:"Hera was the queen of the Greek gods and the wife of Zeus. In the story of Heracles, her anger causes many of the struggles he faces."},
+    labours:{title:"The Twelve Labours",text:"The Twelve Labours were twelve dangerous tasks Heracles had to complete as punishment and redemption."},
+    birds:{title:"The Stymphalian Birds",text:"The Stymphalian Birds were dangerous mythical birds with sharp metallic feathers. They lived near Lake Stymphalia and terrorised the area."}
+  },
+
+  french:{
+    heracles:{title:"Héraclès",text:"Héraclès était l’un des héros les plus célèbres de la mythologie grecque. Il était connu pour sa force, son courage et sa vie difficile."},
+    hera:{title:"Héra",text:"Héra était la reine des dieux grecs et l’épouse de Zeus. Dans l’histoire d’Héraclès, sa colère provoque une grande partie de ses souffrances."},
+    labours:{title:"Les Douze Travaux",text:"Les Douze Travaux étaient douze tâches dangereuses qu’Héraclès devait accomplir comme punition et rédemption."},
+    birds:{title:"Les Oiseaux du lac Stymphale",text:"Les Oiseaux du lac Stymphale étaient des créatures mythologiques dangereuses aux plumes métalliques tranchantes."}
+  },
+
+  spanish:{
+    heracles:{title:"Heracles",text:"Heracles fue uno de los héroes más famosos de la mitología griega. Era conocido por su fuerza, valentía y vida difícil."},
+    hera:{title:"Hera",text:"Hera era la reina de los dioses griegos y esposa de Zeus. En la historia de Heracles, su ira causa muchos de sus sufrimientos."},
+    labours:{title:"Los Doce Trabajos",text:"Los Doce Trabajos fueron doce tareas peligrosas que Heracles tuvo que completar como castigo y redención."},
+    birds:{title:"Las Aves del Estínfalo",text:"Las Aves del Estínfalo eran criaturas míticas peligrosas con plumas metálicas afiladas."}
+  },
+
+  korean:{
+    heracles:{title:"헤라클레스",text:"헤라클레스는 그리스 신화에서 가장 유명한 영웅 중 한 명입니다. 그는 힘, 용기, 그리고 어려운 삶으로 알려져 있습니다."},
+    hera:{title:"헤라",text:"헤라는 그리스 신들의 여왕이자 제우스의 아내입니다. 헤라클레스 이야기에서 그녀의 분노는 그의 고난을 만드는 중요한 원인입니다."},
+    labours:{title:"열두 과업",text:"열두 과업은 헤라클레스가 벌과 속죄를 위해 완수해야 했던 열두 가지 위험한 임무입니다."},
+    birds:{title:"스팀팔로스의 새들",text:"스팀팔로스의 새들은 날카로운 금속 깃털을 가진 위험한 신화 속 새들이었습니다."}
+  },
+
+  german:{
+    heracles:{title:"Herakles",text:"Herakles war einer der berühmtesten Helden der griechischen Mythologie. Er war für seine Stärke, seinen Mut und sein schwieriges Leben bekannt."},
+    hera:{title:"Hera",text:"Hera war die Königin der griechischen Götter und die Frau von Zeus. In der Geschichte von Herakles verursacht ihr Zorn viele seiner Leiden."},
+    labours:{title:"Die Zwölf Arbeiten",text:"Die Zwölf Arbeiten waren zwölf gefährliche Aufgaben, die Herakles als Strafe und Erlösung erfüllen musste."},
+    birds:{title:"Die Stymphalischen Vögel",text:"Die Stymphalischen Vögel waren gefährliche mythische Vögel mit scharfen metallischen Federn."}
+  },
+
+  italian:{
+    heracles:{title:"Eracle",text:"Eracle era uno degli eroi più famosi della mitologia greca. Era conosciuto per la sua forza, il suo coraggio e la sua vita difficile."},
+    hera:{title:"Era",text:"Era era la regina degli dei greci e la moglie di Zeus. Nella storia di Eracle, la sua rabbia causa molte delle sue sofferenze."},
+    labours:{title:"Le Dodici Fatiche",text:"Le Dodici Fatiche erano dodici prove pericolose che Eracle doveva completare come punizione e redenzione."},
+    birds:{title:"Gli Uccelli di Stinfalo",text:"Gli Uccelli di Stinfalo erano creature mitiche pericolose con piume metalliche affilate."}
+  },
+
+  chinese:{
+    heracles:{title:"赫拉克勒斯",text:"赫拉克勒斯是希腊神话中最著名的英雄之一。他以力量、勇气和艰难的人生而闻名。"},
+    hera:{title:"赫拉",text:"赫拉是希腊众神的王后，也是宙斯的妻子。在赫拉克勒斯的故事中，她的愤怒造成了许多苦难。"},
+    labours:{title:"十二项任务",text:"十二项任务是赫拉克勒斯为了惩罚和赎罪而必须完成的十二个危险挑战。"},
+    birds:{title:"斯廷法洛斯怪鸟",text:"斯廷法洛斯怪鸟是拥有锋利金属羽毛的危险神话生物。"}
+  },
+
+  japanese:{
+    heracles:{title:"ヘラクレス",text:"ヘラクレスはギリシャ神話で最も有名な英雄の一人です。強さ、勇気、そして苦難の人生で知られています。"},
+    hera:{title:"ヘラ",text:"ヘラはギリシャ神々の女王で、ゼウスの妻です。ヘラクレスの物語では、彼女の怒りが多くの苦しみを引き起こします。"},
+    labours:{title:"十二の功業",text:"十二の功業は、ヘラクレスが罰と償いとして達成しなければならなかった十二の危険な課題です。"},
+    birds:{title:"ステュムパロスの鳥",text:"ステュムパロスの鳥は、鋭い金属の羽を持つ危険な神話上の鳥でした。"}
+  },
+
+  portuguese:{
+    heracles:{title:"Hércules",text:"Hércules foi um dos heróis mais famosos da mitologia grega. Era conhecido pela sua força, coragem e vida difícil."},
+    hera:{title:"Hera",text:"Hera era a rainha dos deuses gregos e esposa de Zeus. Na história de Hércules, a sua raiva causa grande parte do sofrimento dele."},
+    labours:{title:"Os Doze Trabalhos",text:"Os Doze Trabalhos foram doze tarefas perigosas que Hércules teve de completar como punição e redenção."},
+    birds:{title:"Os Pássaros Estinfalianos",text:"Os Pássaros Estinfalianos eram criaturas míticas perigosas com penas metálicas afiadas."}
+  },
+
+  turkish:{
+    heracles:{title:"Herakles",text:"Herakles, Yunan mitolojisinin en ünlü kahramanlarından biriydi. Gücü, cesareti ve zor hayatıyla tanınır."},
+    hera:{title:"Hera",text:"Hera, Yunan tanrılarının kraliçesi ve Zeus’un eşiydi. Herakles’in hikâyesinde onun öfkesi birçok acıya neden olur."},
+    labours:{title:"On İki Görev",text:"On İki Görev, Herakles’in ceza ve kefaret için tamamlaması gereken on iki tehlikeli görevdi."},
+    birds:{title:"Stymphalian Kuşları",text:"Stymphalian Kuşları, keskin metal tüyleri olan tehlikeli efsanevi kuşlardı."}
+  },
+
+  polish:{
+    heracles:{title:"Herakles",text:"Herakles był jednym z najsłynniejszych bohaterów mitologii greckiej. Był znany ze swojej siły, odwagi i trudnego życia."},
+    hera:{title:"Hera",text:"Hera była królową greckich bogów i żoną Zeusa. W historii Heraklesa jej gniew powoduje wiele jego cierpień."},
+    labours:{title:"Dwanaście Prac",text:"Dwanaście Prac to dwanaście niebezpiecznych zadań, które Herakles musiał wykonać jako karę i odkupienie."},
+    birds:{title:"Ptaki Stymfalijskie",text:"Ptaki Stymfalijskie były niebezpiecznymi mitycznymi ptakami o ostrych metalowych piórach."}
+  },
+
+  russian:{
+    heracles:{title:"Геракл",text:"Геракл был одним из самых известных героев греческой мифологии. Он был известен своей силой, храбростью и трудной жизнью."},
+    hera:{title:"Гера",text:"Гера была царицей греческих богов и женой Зевса. В истории Геракла её гнев стал причиной многих его страданий."},
+    labours:{title:"Двенадцать подвигов",text:"Двенадцать подвигов были опасными заданиями, которые Геракл должен был выполнить как наказание и искупление."},
+    birds:{title:"Стимфалийские птицы",text:"Стимфалийские птицы были опасными мифическими птицами с острыми металлическими перьями."}
+  },
+
+  dutch:{
+    heracles:{title:"Heracles",text:"Heracles was een van de beroemdste helden uit de Griekse mythologie. Hij stond bekend om zijn kracht, moed en moeilijke leven."},
+    hera:{title:"Hera",text:"Hera was de koningin van de Griekse goden en de vrouw van Zeus. In het verhaal van Heracles veroorzaakt haar woede veel van zijn lijden."},
+    labours:{title:"De Twaalf Werken",text:"De Twaalf Werken waren twaalf gevaarlijke opdrachten die Heracles moest volbrengen als straf en verlossing."},
+    birds:{title:"De Stymphalische Vogels",text:"De Stymphalische Vogels waren gevaarlijke mythische vogels met scherpe metalen veren."}
+  },
+
+  arabic:{
+    heracles:{title:"هيراكليس",text:"كان هيراكليس أحد أشهر أبطال الأساطير اليونانية. عُرف بقوته وشجاعته وحياته الصعبة."},
+    hera:{title:"هيرا",text:"كانت هيرا ملكة الآلهة اليونانية وزوجة زيوس. في قصة هيراكليس، تسبب غضبها في كثير من معاناته."},
+    labours:{title:"الأعمال الاثنا عشر",text:"كانت الأعمال الاثنا عشر مهام خطيرة كان على هيراكليس إكمالها كعقاب وتكفير."},
+    birds:{title:"طيور ستيمفالوس",text:"كانت طيور ستيمفالوس مخلوقات أسطورية خطيرة لها ريش معدني حاد."}
+  },
+
+  greek:{
+    heracles:{title:"Ηρακλής",text:"Ο Ηρακλής ήταν ένας από τους πιο γνωστούς ήρωες της ελληνικής μυθολογίας. Ήταν γνωστός για τη δύναμη, το θάρρος και τη δύσκολη ζωή του."},
+    hera:{title:"Ήρα",text:"Η Ήρα ήταν η βασίλισσα των ελληνικών θεών και σύζυγος του Δία. Στην ιστορία του Ηρακλή, η οργή της προκαλεί πολλά από τα βάσανά του."},
+    labours:{title:"Οι Δώδεκα Άθλοι",text:"Οι Δώδεκα Άθλοι ήταν δώδεκα επικίνδυνες δοκιμασίες που έπρεπε να ολοκληρώσει ο Ηρακλής ως τιμωρία και εξιλέωση."},
+    birds:{title:"Στυμφαλίσια Πουλιά",text:"Τα Στυμφαλίσια Πουλιά ήταν επικίνδυνα μυθικά πουλιά με αιχμηρά μεταλλικά φτερά."}
+  }
+};
+
+function loadStory(language){
+  currentLanguage = language;
+  document.getElementById("storyText").innerHTML = translations[language];
+}
+
+function openInfo(person){
+  const info = infoPages[currentLanguage][person];
+
+  document.getElementById("mainPage").style.display = "none";
+  document.getElementById("infoPage").style.display = "block";
+
+  document.getElementById("infoTitle").innerText = info.title;
+  document.getElementById("infoText").innerText = info.text;
+
+  window.scrollTo(0,0);
+}
+
+function goBack(){
+  document.getElementById("infoPage").style.display = "none";
+  document.getElementById("mainPage").style.display = "block";
+  window.scrollTo(0,0);
+}
+
+function toggleMenu(){
+  document.getElementById("languageMenu").classList.toggle("show");
+}
+
+function changeLanguage(language, image, label){
+  loadStory(language);
+
+  document.getElementById("selectedLanguage").innerHTML = `
+    <img class="monument" src="${image}">
+    <span>${label}</span>
+  `;
+
+  document.getElementById("languageMenu").classList.remove("show");
+}
+
+document.addEventListener("click", function(e){
+  const bar = document.querySelector(".language-bar");
+
+  if(!bar.contains(e.target)){
+    document.getElementById("languageMenu").classList.remove("show");
+  }
+});
+
+loadStory("english");
+</script>
+
+</body>
+</html>
